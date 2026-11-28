@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   BarChart3,
-  CalendarRange,
   Database,
   FileSpreadsheet,
   FileText,
@@ -29,14 +28,14 @@ interface NavItem {
   adminOnly?: boolean;
 }
 
+// Menu Monitoring Triwulan disembunyikan sesuai permintaan pengguna
 const NAV_ITEMS: NavItem[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'data-anggaran', label: 'Data Anggaran', icon: Wallet },
   { id: 'realisasi-keuangan', label: 'Realisasi Keuangan', icon: BarChart3 },
-  { id: 'monitoring-triwulan', label: 'Monitoring Triwulan', icon: CalendarRange },
   { id: 'monitoring-subkegiatan', label: 'Monitoring Subkegiatan', icon: ListChecks },
   { id: 'master-data', label: 'Master Data', icon: Database, adminOnly: true },
-  { id: 'import-excel', label: 'Import Data Excel', icon: FileSpreadsheet, adminOnly: true },
+  { id: 'import-excel', label: 'Import Data', icon: FileSpreadsheet, adminOnly: true },
   { id: 'laporan', label: 'Laporan', icon: FileText },
   { id: 'riwayat-pembaruan', label: 'Riwayat Pembaruan', icon: History },
   { id: 'pengaturan', label: 'Pengaturan', icon: Settings, adminOnly: true },
@@ -64,30 +63,35 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-68 bg-[#0B1F3A] text-slate-100 flex flex-col border-r border-slate-800/80 transition-transform duration-200 lg:static lg:translate-x-0 shrink-0 ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-gradient-to-b from-[#0A2247] via-[#0B2650] to-[#081933] text-slate-100 flex flex-col border-r border-blue-900/40 transition-transform duration-200 lg:static lg:translate-x-0 shrink-0 ${
           isOpenMobile ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex items-center justify-between px-5 py-5 border-b border-white/10">
-          <div className="flex items-center gap-3 min-w-0">
-            <NagekeoEmblem className="w-9 h-9 shrink-0" />
-            <div className="min-w-0">
-              <div className="font-display text-base font-bold tracking-tight text-white truncate">
-                {APP_IDENTITY.shortName}
-              </div>
-              <div className="text-[11px] text-slate-300 truncate">
-                BAPPERIDA Kab. Nagekeo
-              </div>
-            </div>
-          </div>
+        <div className="px-5 pt-6 pb-5 border-b border-white/10 text-center relative">
           <button
             type="button"
             onClick={onCloseMobile}
-            className="lg:hidden p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10"
+            className="lg:hidden absolute right-3 top-3 p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10"
             aria-label="Tutup menu navigasi"
           >
             <X className="w-5 h-5" />
           </button>
+
+          <div className="flex justify-center">
+            <NagekeoEmblem className="w-14 h-14" />
+          </div>
+          <div className="mt-3 font-display text-lg font-extrabold tracking-wide text-white">
+            {APP_IDENTITY.shortName}
+          </div>
+          <p className="mt-1 text-[11px] leading-snug text-blue-100/80">
+            Sistem Informasi Pemantauan Anggaran dan Realisasi Keuangan
+          </p>
+          <div className="mt-3 pt-2.5 border-t border-white/10">
+            <div className="text-[11px] font-bold tracking-wider text-white uppercase">
+              BAPPERIDA
+            </div>
+            <div className="text-[11px] text-blue-200">Kabupaten Nagekeo</div>
+          </div>
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1" aria-label="Menu Utama">
@@ -99,23 +103,27 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpenMobile, onCloseMobile })
                 key={item.id}
                 type="button"
                 onClick={() => handleSelect(item.id)}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap text-left ${
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap text-left ${
                   isActive
-                    ? 'bg-blue-600 text-white shadow-xs'
-                    : 'text-slate-300 hover:bg-white/8 hover:text-white'
+                    ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-sm'
+                    : 'text-slate-200 hover:bg-white/10 hover:text-white'
                 }`}
               >
-                <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-blue-200/80'}`} />
                 <span className="truncate">{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        <div className="px-4 py-4 border-t border-white/10 text-xs text-slate-400">
-          <div className="font-medium text-slate-200 truncate">{user?.namaLengkap}</div>
-          <div className="mt-0.5 text-[11px] text-slate-400 truncate">
-            Hak Akses: {user?.role === 'ADMIN' ? 'Admin Pengelola Data' : 'Pimpinan / Pemantau'}
+        <div className="relative overflow-hidden px-4 py-5 border-t border-white/10 bg-gradient-to-t from-[#061329] via-[#0B2349] to-transparent">
+          <div className="relative z-10 text-center">
+            <div className="font-display text-xs font-bold leading-snug text-white">
+              {APP_IDENTITY.motto}
+            </div>
+            <div className="mt-2 pt-2 border-t border-white/10 text-[10px] text-blue-200/75 truncate">
+              {user?.namaLengkap} · {user?.role}
+            </div>
           </div>
         </div>
       </aside>

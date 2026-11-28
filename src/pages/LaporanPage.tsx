@@ -18,7 +18,6 @@ type ReportType =
   | 'per-kegiatan'
   | 'per-subkegiatan'
   | 'per-rekening'
-  | 'triwulan'
   | 'belum-terealisasi'
   | 'realisasi-rendah';
 
@@ -27,7 +26,6 @@ const REPORT_OPTIONS: { id: ReportType; label: string }[] = [
   { id: 'per-kegiatan', label: 'Laporan Realisasi per Kegiatan' },
   { id: 'per-subkegiatan', label: 'Laporan Realisasi per Subkegiatan' },
   { id: 'per-rekening', label: 'Laporan Realisasi per Rekening' },
-  { id: 'triwulan', label: 'Laporan Monitoring Triwulan' },
   { id: 'belum-terealisasi', label: 'Laporan Subkegiatan Belum Terealisasi (0%)' },
   { id: 'realisasi-rendah', label: 'Laporan Subkegiatan dengan Realisasi Rendah' },
 ];
@@ -39,7 +37,6 @@ export const LaporanPage: React.FC = () => {
     programAggregates,
     kegiatanAggregates,
     subkegiatanAggregates,
-    quarterlySummaries,
   } = useSipanggar();
 
   const [reportType, setReportType] = useState<ReportType>('per-program');
@@ -156,55 +153,32 @@ export const LaporanPage: React.FC = () => {
       };
     }
 
-    if (reportType === 'per-rekening') {
-      const filtered = items.filter((i) => {
-        if (programFilter !== 'ALL' && i.programNama !== programFilter) return false;
-        if (kegiatanFilter !== 'ALL' && i.kegiatanNama !== kegiatanFilter) return false;
-        return true;
-      });
-      return {
-        columns: [
-          { header: 'Kode Rekening', key: 'kode' },
-          { header: 'Uraian Rekening', key: 'uraian' },
-          { header: 'Subkegiatan', key: 'subkegiatan' },
-          { header: 'Sumber Dana', key: 'sumber' },
-          { header: 'Pagu', key: 'pagu', align: 'right', format: 'rupiah' },
-          { header: 'Realisasi', key: 'realisasi', align: 'right', format: 'rupiah' },
-          { header: 'Sisa', key: 'sisa', align: 'right', format: 'rupiah' },
-          { header: '%', key: 'persen', align: 'right', format: 'persen' },
-        ],
-        rows: filtered.map((i) => ({
-          kode: i.rekeningKode,
-          uraian: i.rekeningUraian,
-          subkegiatan: i.subkegiatanNama,
-          sumber: i.sumberDana,
-          pagu: i.pagu,
-          realisasi: i.totalRealisasi,
-          sisa: i.sisaAnggaran,
-          persen: Number(i.persentaseRealisasi.toFixed(2)),
-        })),
-      };
-    }
-
-    // Monitoring Triwulan
+    // per-rekening
+    const filtered = items.filter((i) => {
+      if (programFilter !== 'ALL' && i.programNama !== programFilter) return false;
+      if (kegiatanFilter !== 'ALL' && i.kegiatanNama !== kegiatanFilter) return false;
+      return true;
+    });
     return {
       columns: [
-        { header: 'Triwulan', key: 'triwulan' },
-        { header: 'Rentang Bulan', key: 'rentang' },
-        { header: 'Pagu Anggaran', key: 'pagu', align: 'right', format: 'rupiah' },
-        { header: 'Realisasi Murni Triwulan', key: 'realisasiTriwulan', align: 'right', format: 'rupiah' },
-        { header: 'Realisasi Kumulatif', key: 'kumulatif', align: 'right', format: 'rupiah' },
-        { header: '% Triwulan', key: 'persen', align: 'right', format: 'persen' },
-        { header: 'Keterangan', key: 'keterangan' },
+        { header: 'Kode Rekening', key: 'kode' },
+        { header: 'Uraian Rekening', key: 'uraian' },
+        { header: 'Subkegiatan', key: 'subkegiatan' },
+        { header: 'Sumber Dana', key: 'sumber' },
+        { header: 'Pagu', key: 'pagu', align: 'right', format: 'rupiah' },
+        { header: 'Realisasi', key: 'realisasi', align: 'right', format: 'rupiah' },
+        { header: 'Sisa', key: 'sisa', align: 'right', format: 'rupiah' },
+        { header: '%', key: 'persen', align: 'right', format: 'persen' },
       ],
-      rows: quarterlySummaries.map((q) => ({
-        triwulan: q.label,
-        rentang: q.rentangBulan,
-        pagu: q.pagu,
-        realisasiTriwulan: q.realisasiTriwulan ?? 0,
-        kumulatif: q.realisasiKumulatif ?? 0,
-        persen: Number((q.persentaseTriwulan ?? 0).toFixed(2)),
-        keterangan: q.keterangan,
+      rows: filtered.map((i) => ({
+        kode: i.rekeningKode,
+        uraian: i.rekeningUraian,
+        subkegiatan: i.subkegiatanNama,
+        sumber: i.sumberDana,
+        pagu: i.pagu,
+        realisasi: i.totalRealisasi,
+        sisa: i.sisaAnggaran,
+        persen: Number(i.persentaseRealisasi.toFixed(2)),
       })),
     };
   }, [
@@ -215,7 +189,6 @@ export const LaporanPage: React.FC = () => {
     kegiatanAggregates,
     subkegiatanAggregates,
     items,
-    quarterlySummaries,
   ]);
 
   const currentReportTitle =

@@ -8,6 +8,8 @@ export const APP_IDENTITY = {
     'Badan Perencanaan Pembangunan, Riset dan Inovasi Daerah Kabupaten Nagekeo',
   tagline:
     'Digitalisasi Pemantauan Anggaran dan Realisasi Keuangan pada BAPPERIDA Kabupaten Nagekeo',
+  motto: 'Nagekeo Maju, Mandiri dan Berdaya Saing',
+  logoUrl: '/assets/aistudio/Lambang_Kabupaten_Nagekeo_e44b09ee.png',
 };
 
 /**
@@ -43,7 +45,7 @@ export const TRIWULAN_META = [
   { triwulan: 4 as const, label: 'Triwulan IV', rentangBulan: 'Oktober – Desember', endMonth: 12, prevEndMonth: 9 },
 ];
 
-export const TAHUN_ANGGARAN_OPTIONS = [2024, 2025, 2026];
+export const TAHUN_ANGGARAN_OPTIONS = [2026];
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   thresholds: {

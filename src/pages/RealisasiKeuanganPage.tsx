@@ -2,10 +2,11 @@ import React, { useMemo, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { useSipanggar } from '../context/SipanggarContext';
 import { EmptyDataBanner } from '../components/EmptyDataBanner';
+import { TargetWarningBanner } from '../components/TargetWarningBanner';
 import { formatPersen, formatRupiah } from '../services/calculationService';
 
 export const RealisasiKeuanganPage: React.FC = () => {
-  const { displayedSnapshot } = useSipanggar();
+  const { displayedSnapshot, kegiatanAggregates, settings } = useSipanggar();
   const [programFilter, setProgramFilter] = useState('ALL');
   const [onlyDiscrepancy, setOnlyDiscrepancy] = useState(false);
 
@@ -52,6 +53,10 @@ export const RealisasiKeuanganPage: React.FC = () => {
 
       {displayedSnapshot && (
         <>
+          <TargetWarningBanner
+            kegiatans={kegiatanAggregates}
+            targetPersen={settings.thresholds.batasRealisasiBaik}
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-xs">
               <div className="text-xs text-slate-500">Total SPJ LS Gaji</div>

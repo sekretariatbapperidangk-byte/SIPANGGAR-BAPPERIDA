@@ -94,9 +94,7 @@ export const SipanggarProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [snapshots, setSnapshots] = useState<DataSnapshot[]>(initialState.snapshots);
   const [history, setHistory] = useState<ImportHistoryRecord[]>(initialState.history);
   const [settings, setSettings] = useState<AppSettings>(initialState.settings);
-  const [selectedTahun, setSelectedTahun] = useState<number>(
-    initialState.settings.defaultTahunAnggaran
-  );
+  const [selectedTahun, setSelectedTahun] = useState<number>(2026);
   const [selectedPeriodeBulan, setSelectedPeriodeBulan] = useState<number | 'ACTIVE'>('ACTIVE');
   const [selectedSubkegiatan, setSelectedSubkegiatan] = useState<SubkegiatanAggregate | null>(
     null
@@ -115,6 +113,11 @@ export const SipanggarProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   }, [settings]);
 
   const setActivePage = (page: PageId) => {
+    // Monitoring Triwulan disembunyikan sesuai permintaan pengguna
+    if (page === 'monitoring-triwulan') {
+      setActivePageState('dashboard');
+      return;
+    }
     // Enforce RBAC for Admin-only pages
     const adminOnly: PageId[] = ['import-excel', 'master-data', 'pengaturan'];
     if (user?.role !== 'ADMIN' && adminOnly.includes(page)) {

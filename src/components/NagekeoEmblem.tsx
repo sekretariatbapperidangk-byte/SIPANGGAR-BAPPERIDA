@@ -1,31 +1,31 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { APP_IDENTITY } from '../config/appConfig';
 
 interface NagekeoEmblemProps {
   className?: string;
 }
 
-export const NagekeoEmblem: React.FC<NagekeoEmblemProps> = ({ className = 'w-9 h-9' }) => {
+export const NagekeoEmblem: React.FC<NagekeoEmblemProps> = ({ className = 'w-10 h-10' }) => {
+  const [imgError, setImgError] = useState(false);
+
+  if (imgError) {
+    return (
+      <div
+        className={`${className} rounded-lg bg-blue-800/60 border border-blue-400/40 flex items-center justify-center text-white font-display font-bold text-xs`}
+        aria-label="Lambang Kabupaten Nagekeo"
+      >
+        NGK
+      </div>
+    );
+  }
+
   return (
-    <svg
-      viewBox="0 0 40 40"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-label="Lambang Identitas SIPANGGAR BAPPERIDA Kabupaten Nagekeo"
-    >
-      <path
-        d="M20 2L35 7.5V19.5C35 28.4 28.6 35.6 20 38C11.4 35.6 5 28.4 5 19.5V7.5L20 2Z"
-        fill="#1D4ED8"
-        stroke="#93C5FD"
-        strokeWidth="1.5"
-      />
-      <path
-        d="M20 5.5L31.5 9.8V19.4C31.5 26.5 26.6 32.3 20 34.4C13.4 32.3 8.5 26.5 8.5 19.4V9.8L20 5.5Z"
-        fill="#0F2744"
-      />
-      <rect x="13" y="21" width="3.5" height="7" rx="0.75" fill="#F59E0B" />
-      <rect x="18.25" y="16" width="3.5" height="12" rx="0.75" fill="#22C55E" />
-      <rect x="23.5" y="12" width="3.5" height="16" rx="0.75" fill="#60A5FA" />
-    </svg>
+    <img
+      src={APP_IDENTITY.logoUrl}
+      alt="Lambang Kabupaten Nagekeo"
+      referrerPolicy="no-referrer"
+      onError={() => setImgError(true)}
+      className={`${className} object-contain drop-shadow-sm select-none`}
+    />
   );
 };

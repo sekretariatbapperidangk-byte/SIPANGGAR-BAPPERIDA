@@ -2,10 +2,12 @@ import React from 'react';
 import { useSipanggar } from '../context/SipanggarContext';
 import { EmptyDataBanner } from '../components/EmptyDataBanner';
 import { KpiCards } from '../components/KpiCards';
-import { QuarterlyChart } from '../components/QuarterlyChart';
+import { TargetWarningBanner } from '../components/TargetWarningBanner';
+import { ProgramComparisonChart } from '../components/ProgramComparisonChart';
 import { ProgramChart } from '../components/ProgramChart';
 import { SubkegiatanTable } from '../components/SubkegiatanTable';
 import { KegiatanSection } from '../components/KegiatanSection';
+import { StatusSummaryCard } from '../components/StatusSummaryCard';
 import { ImportHistoryWidget } from '../components/ImportHistoryWidget';
 
 export const DashboardPage: React.FC = () => {
@@ -15,7 +17,6 @@ export const DashboardPage: React.FC = () => {
     programAggregates,
     kegiatanAggregates,
     subkegiatanAggregates,
-    quarterlySummaries,
     settings,
     setSelectedSubkegiatan,
     setActivePage,
@@ -23,25 +24,7 @@ export const DashboardPage: React.FC = () => {
   } = useSipanggar();
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-slate-900">
-            Dashboard Pemantauan Anggaran
-          </h1>
-          <p className="mt-0.5 text-xs sm:text-sm text-slate-600">
-            Ringkasan eksekutif pagu anggaran dan realisasi SPJ BAPPERIDA Kabupaten Nagekeo Tahun{' '}
-            {selectedTahun}
-          </p>
-        </div>
-        {displayedSnapshot && (
-          <div className="text-xs text-slate-500">
-            Sumber: <span className="font-semibold text-slate-700">{displayedSnapshot.fileName}</span>{' '}
-            · Periode {displayedSnapshot.periodeLabel}
-          </div>
-        )}
-      </div>
-
+    <div className="space-y-5">
       <EmptyDataBanner />
 
       {displayedSnapshot && (
@@ -51,29 +34,55 @@ export const DashboardPage: React.FC = () => {
             totalRealisasi={displayedSnapshot.totalRealisasi}
             sisaAnggaran={displayedSnapshot.sisaAnggaran}
             persentaseRealisasi={displayedSnapshot.persentaseRealisasi}
-            periodeLabel={displayedSnapshot.periodeLabel}
+            targetPersen={settings.thresholds.batasRealisasiBaik}
           />
 
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
-            <QuarterlyChart
-              summaries={quarterlySummaries}
+          <TargetWarningBanner
+            kegiatans={kegiatanAggregates}
+            targetPersen={settings.thresholds.batasRealisasiBaik}
+            onNavigateKegiatan={() => setActivePage('realisasi-keuangan')}
+          />
+
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-stretch">
+            <ProgramComparisonChart
+              programs={programAggregates}
               tahunAnggaran={selectedTahun}
             />
-            <ProgramChart programs={programAggregates} />
+            <ProgramChart
+              programs={programAggregates}
+              totalPersentase={displayedSnapshot.persentaseRealisasi}
+            />
           </div>
 
-          <SubkegiatanTable
-            subkegiatans={subkegiatanAggregates}
-            onSelectSubkegiatan={setSelectedSubkegiatan}
-            batasRealisasiBaik={settings.thresholds.batasRealisasiBaik}
-          />
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+            <div className="xl:col-span-7">
+              <SubkegiatanTable
+                subkegiatans={subkegiatanAggregates}
+                onSelectSubkegiatan={setSelectedSubkegiatan}
+                batasRealisasiBaik={settings.thresholds.batasRealisasiBaik}
+                onViewAll={() => setActivePage('monitoring-subkegiatan')}
+                compactLimit={6}
+              />
+            </div>
+            <div className="xl:col-span-5">
+              <KegiatanSection
+                kegiatans={kegiatanAggregates}
+                targetPersen={settings.thresholds.batasRealisasiBaik}
+              />
+            </div>
+          </div>
 
-          <KegiatanSection kegiatans={kegiatanAggregates} />
-
-          <ImportHistoryWidget
-            history={history}
-            onViewAll={() => setActivePage('riwayat-pembaruan')}
-          />
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 items-stretch">
+            <StatusSummaryCard
+              subkegiatans={subkegiatanAggregates}
+              batasRealisasiBaik={settings.thresholds.batasRealisasiBaik}
+              lastUpdatedAt={displayedSnapshot.importedAt}
+            />
+            <ImportHistoryWidget
+              history={history}
+              onViewAll={() => setActivePage('riwayat-pembaruan')}
+            />
+          </div>
         </>
       )}
     </div>
